@@ -1,0 +1,25 @@
+/* Design tokens. Change the palette here and nowhere else. */
+:root {
+  /* 60% cream */
+  --cream: #fff8eb;
+  --cream-deep: #f8ead0;
+  --surface: rgba(255, 253, 249, 0.93);
+
+  /* 30% navy */
+  --navy: #14213d;
+  --navy-soft: #24365f;
+  --navy-muted: #56617a;
+  --navy-line: rgba(20, 33, 61, 0.12);
+
+  /* 10% orange */
+  --orange: #ff8a1f;
+  --orange-bright: #ffb066;
+  --orange-deep: #a84300;
+
+  --on-navy: #fff8eb;
+  --font-heading: "Space Grotesk", "Avenir Next", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --radius: 20px;
+  --radius-small: 12px;
+  --shadow: 0 16px 40px rgba(20, 33, 61, 0.09);
+}

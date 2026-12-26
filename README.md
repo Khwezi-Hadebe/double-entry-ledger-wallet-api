@@ -9,7 +9,7 @@ I'm building this in C# with ASP.NET Core 10, EF Core and PostgreSQL.
 - [x] Solution skeleton, pinned dependencies, linting and a health endpoint
 - [x] Domain model and database schema, with append-only and must-balance rules enforced by PostgreSQL triggers
 - [x] Posting engine: idempotency keys, row locks, audit trail, reconciliation
-- [ ] HTTP API and operations console
+- [x] HTTP API and operations console
 - [ ] Replay of real bank transactions, load test and results
 
 ## The model so far
@@ -38,5 +38,9 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) and a running 
 make setup
 make migrate
 make test-all
-make run      # http://localhost:5080/health
+make run      # http://localhost:5080
 ```
+
+Open http://localhost:5080 for the operations console and enter the local operator key, `dev-operator-key`. `docs/requests.http` has example calls for every endpoint, and the OpenAPI document is at `/openapi/v1.json`.
+
+Every ledger call needs an `X-Api-Key` header, and every call that moves money needs an `Idempotency-Key` header. The two development keys live in `appsettings.Development.json` and only work locally. For anything else, copy `.env.example` to `.env`.

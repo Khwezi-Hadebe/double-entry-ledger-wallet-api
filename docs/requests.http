@@ -1,0 +1,95 @@
+# Example calls. Open in VS Code (REST Client), Rider or Visual Studio while `make run` is running.
+# Paste the ids you get back into the variables below.
+@host = http://localhost:5080/api/v1
+@clientKey = dev-client-key
+@operatorKey = dev-operator-key
+@walletId = 00000000-0000-0000-0000-000000000000
+@otherWalletId = 00000000-0000-0000-0000-000000000000
+@entryId = 00000000-0000-0000-0000-000000000000
+
+### Open a wallet
+POST {{host}}/wallets
+X-Api-Key: {{clientKey}}
+Content-Type: application/json
+
+{ "ownerName": "Nomsa Dlamini", "currency": "ZAR" }
+
+### Deposit R250.00. Send it twice: the second response has Idempotency-Replayed: true
+POST {{host}}/deposits
+X-Api-Key: {{clientKey}}
+Idempotency-Key: deposit-example-1
+Content-Type: application/json
+
+{ "walletId": "{{walletId}}", "amountMinor": 25000, "reference": "EFT 1001" }
+
+### Withdraw
+POST {{host}}/withdrawals
+X-Api-Key: {{clientKey}}
+Idempotency-Key: withdrawal-example-1
+Content-Type: application/json
+
+{ "walletId": "{{walletId}}", "amountMinor": 5000, "reference": "ATM 1001" }
+
+### Transfer
+POST {{host}}/transfers
+X-Api-Key: {{clientKey}}
+Idempotency-Key: transfer-example-1
+Content-Type: application/json
+
+{ "fromWalletId": "{{walletId}}", "toWalletId": "{{otherWalletId}}", "amountMinor": 1500, "reference": "Lunch" }
+
+### Balance
+GET {{host}}/wallets/{{walletId}}
+X-Api-Key: {{clientKey}}
+
+### Statement, newest first
+GET {{host}}/wallets/{{walletId}}/statement?limit=20
+X-Api-Key: {{clientKey}}
+
+### Journal entry
+GET {{host}}/entries/{{entryId}}
+X-Api-Key: {{clientKey}}
+
+### Reverse an entry (operator)
+POST {{host}}/entries/{{entryId}}/reversal
+X-Api-Key: {{operatorKey}}
+Idempotency-Key: reversal-example-1
+Content-Type: application/json
+
+{ "reference": "Deposit bounced" }
+
+### List wallets (operator)
+GET {{host}}/wallets?limit=20
+X-Api-Key: {{operatorKey}}
+
+### Freeze a wallet (operator). Use /unfreeze to undo
+POST {{host}}/wallets/{{walletId}}/freeze
+X-Api-Key: {{operatorKey}}
+
+### Trial balance (operator)
+GET {{host}}/trial-balance
+X-Api-Key: {{operatorKey}}
+
+### Check the ledger against itself (operator)
+POST {{host}}/reconciliations/ledger
+X-Api-Key: {{operatorKey}}
+
+### Match settlement postings to a bank statement (operator)
+POST {{host}}/reconciliations/settlement
+X-Api-Key: {{operatorKey}}
+Content-Type: application/json
+
+{
+  "currency": "ZAR",
+  "from": "2026-01-01",
+  "to": "2026-12-31",
+  "lines": [{ "reference": "EFT 1001", "amountMinor": 25000 }]
+}
+
+### Reconciliation history (operator)
+GET {{host}}/reconciliations?limit=10
+X-Api-Key: {{operatorKey}}
+
+### Audit trail for one wallet (operator)
+GET {{host}}/audit-events?entityId={{walletId}}
+X-Api-Key: {{operatorKey}}

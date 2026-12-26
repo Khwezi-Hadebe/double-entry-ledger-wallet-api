@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledger console</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero__inner">
+      <div>
+        <h1>Ledger console</h1>
+        <p>Check that the books balance, race payments against one wallet, and see who did what.</p>
+      </div>
+      <form id="connect-form">
+        <label>Operator API key
+          <input id="api-key" type="password" autocomplete="off" required>
+        </label>
+        <button type="submit">Connect</button>
+      </form>
+    </div>
+  </header>
+
+  <main>
+    <section id="alert" class="card alert" role="alert" hidden></section>
+
+    <section id="welcome" class="card">
+      <h2>Connect to begin</h2>
+      <p class="hint">Enter an operator API key above. For local development it is dev-operator-key.</p>
+    </section>
+
+    <div id="console" hidden>
+      <section id="metrics" class="metrics" aria-label="Trial balance" aria-live="polite"></section>
+    </div>
+
+    <div id="panels" class="columns" hidden>
+      <section class="card">
+        <h2>Try to double spend</h2>
+        <p class="hint">Each button opens a new wallet with R100 and sends 20 withdrawals of R30 at once.</p>
+        <div class="race__actions">
+          <button id="race-different" type="button">20 different payments</button>
+          <button id="race-same" type="button" class="quiet">1 payment, 20 retries</button>
+        </div>
+        <div id="race-grid" class="race__grid" aria-hidden="true"></div>
+        <p id="race-result" class="race__result" role="status">P is posted, D is declined and R is a replayed result.</p>
+      </section>
+
+      <section class="card">
+        <div class="card__head">
+          <h2>Reconciliation</h2>
+          <button id="reconcile" type="button">Check the ledger</button>
+        </div>
+        <p class="hint">Recomputes every balance from the postings and lists anything that differs.</p>
+        <ul id="runs" class="list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Wallets</h2>
+        <p class="hint">Newest first. Select one to see its statement.</p>
+        <ul id="wallets" class="list"></ul>
+      </section>
+
+      <section class="card">
+        <h2 id="statement-title">Statement</h2>
+        <p class="hint">Each line shows the balance straight after it.</p>
+        <ul id="statement" class="list"></ul>
+      </section>
+    </div>
+
+    <section id="audit-panel" class="card" hidden>
+      <h2>Audit trail</h2>
+      <p class="hint">The latest 50 events, including declined attempts. The database refuses edits and deletes.</p>
+      <ul id="audit" class="list"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

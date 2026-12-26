@@ -2,6 +2,8 @@
 
 API  := src/WalletLedger.Api
 CORE := src/WalletLedger.Core
+# Loads .env when there is one. The app itself only reads environment variables and appsettings.
+WITH_ENV := set -a; [ ! -f .env ] || . ./.env; set +a;
 
 .PHONY: help setup migrate run test test-integration test-all lint format clean
 
@@ -14,10 +16,10 @@ setup:  ## Restore tools and NuGet packages, then build
 	dotnet build --no-restore
 
 migrate:  ## Create or upgrade the double_entry_ledger_wallet_api database
-	dotnet ef database update --project $(CORE)
+	$(WITH_ENV) dotnet ef database update --project $(CORE)
 
 run:  ## Start the API on http://localhost:5080
-	dotnet run --project $(API)
+	$(WITH_ENV) dotnet run --project $(API)
 
 test:  ## Run the unit tests (no database needed)
 	dotnet test --project tests/WalletLedger.UnitTests
