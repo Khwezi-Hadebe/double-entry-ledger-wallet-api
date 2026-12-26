@@ -1,8 +1,9 @@
 # Double-Entry Ledger and Wallet API: common commands. Run `make help` for the list.
 
-API := src/WalletLedger.Api
+API  := src/WalletLedger.Api
+CORE := src/WalletLedger.Core
 
-.PHONY: help setup run test lint format clean
+.PHONY: help setup migrate run test test-integration test-all lint format clean
 
 help:  ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-18s %s\n", $$1, $$2}'
@@ -12,11 +13,19 @@ setup:  ## Restore tools and NuGet packages, then build
 	dotnet restore
 	dotnet build --no-restore
 
+migrate:  ## Create or upgrade the double_entry_ledger_wallet_api database
+	dotnet ef database update --project $(CORE)
+
 run:  ## Start the API on http://localhost:5080
 	dotnet run --project $(API)
 
-test:  ## Run the tests
-	dotnet test
+test:  ## Run the unit tests (no database needed)
+	dotnet test --project tests/WalletLedger.UnitTests
+
+test-integration:  ## Run the PostgreSQL tests (each class creates and drops its own database)
+	dotnet test --project tests/WalletLedger.IntegrationTests
+
+test-all: test test-integration  ## Run unit and integration tests
 
 lint:  ## Check formatting and analyzer rules
 	dotnet format --verify-no-changes

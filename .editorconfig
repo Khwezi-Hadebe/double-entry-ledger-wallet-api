@@ -27,3 +27,9 @@ dotnet_sort_system_directives_first = true
 dotnet_diagnostic.CA2007.severity = none
 # Internal sealed classes are instantiated via the type system in tests; keep the rule quiet.
 dotnet_diagnostic.CA1812.severity = none
+
+# EF Core generates these files.
+[**/Migrations/*.cs]
+generated_code = true
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.IDE0161.severity = none

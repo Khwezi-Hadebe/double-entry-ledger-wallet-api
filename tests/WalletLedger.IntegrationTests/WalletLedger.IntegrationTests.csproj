@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/WalletLedger.Api/WalletLedger.Api.csproj" />
+    <ProjectReference Include="../../src/WalletLedger.Core/WalletLedger.Core.csproj" />
   </ItemGroup>
 
 </Project>
