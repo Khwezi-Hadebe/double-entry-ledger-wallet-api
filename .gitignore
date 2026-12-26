@@ -1,0 +1,17 @@
+# Secrets
+.env
+
+# Data (downloaded, never committed)
+data/raw/*
+!data/raw/.gitkeep
+
+# .NET build output
+bin/
+obj/
+TestResults/
+*.user
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
