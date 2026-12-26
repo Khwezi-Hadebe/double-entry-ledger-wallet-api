@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/WalletLedger.Api/WalletLedger.Api.csproj" />
     <Project Path="src/WalletLedger.Core/WalletLedger.Core.csproj" />
+    <Project Path="src/WalletLedger.Replay/WalletLedger.Replay.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/WalletLedger.IntegrationTests/WalletLedger.IntegrationTests.csproj" />

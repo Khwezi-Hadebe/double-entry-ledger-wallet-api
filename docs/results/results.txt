@@ -1,0 +1,57 @@
+# make replay, 26 December 2026
+Replaying 24,986 transactions of 100 accounts...
+Posted 24,979, declined 7, in 60 s
+Accounts with a declined withdrawal (the bank let them overdraw): 6
+Closing balances that match the bank, other accounts: 18,371 of 18,371 account-days
+Largest difference: 0.90 CZK
+Ledger reconciliation: 49,958 postings checked, 0 breaks
+Settlement against the bank's file: 7 breaks (7 missingInLedger)
+Damaged copy (5 lines removed, 3 amounts changed, 2 lines added): 17 breaks (3 amountMismatch, 5 missingAtBank, 9 missingInLedger)
+
+# make load-test, 26 December 2026
+     execution: local
+        script: load/wallets.js
+        output: -
+     scenarios: (100.00%) 2 scenarios, 50 max VUs, 1m11s max duration (incl. graceful stop):
+              * hot_wallet: 25 looping VUs for 20s (exec: spendFromHotWallet, gracefulStop: 30s)
+              * transfers: 25 looping VUs for 20s (exec: transferAtRandom, startTime: 21s, gracefulStop: 30s)
+  █ THRESHOLDS 
+    checks
+    ✓ 'rate==1' rate=100.00%
+    hot_wallet_paid
+    ✓ 'count==500' count=500
+    http_req_duration{scenario:hot_wallet}
+    ✓ 'p(95)<1000' p(95)=153.08ms
+    http_req_duration{scenario:transfers}
+    ✓ 'p(95)<1000' p(95)=52.45ms
+    http_req_failed
+    ✓ 'rate==0' rate=0.00%
+  █ TOTAL RESULTS 
+    checks_total.......: 20901   487.996457/s
+    checks_succeeded...: 100.00% 20901 out of 20901
+    checks_failed......: 0.00%   0 out of 20901
+    ✓ both copies get the same answer
+    ✓ both copies point to one entry
+    ✓ transfer is posted or declined
+    ✓ hot wallet ends at exactly zero
+    ✓ transfers neither created nor destroyed money
+    ✓ ledger reconciles with no breaks
+    CUSTOM
+    hot_wallet_declined............: 4235   98.878762/s
+    hot_wallet_paid................: 500    11.673998/s
+    replayed_retries...............: 4735   110.552759/s
+    HTTP
+    http_req_duration..............: avg=58.15ms  min=1.43ms med=36.55ms max=1.92s    p(90)=90.13ms p(95)=94.8ms  
+      { expected_response:true }...: avg=58.15ms  min=1.43ms med=36.55ms max=1.92s    p(90)=90.13ms p(95)=94.8ms  
+      { scenario:hot_wallet }......: avg=104.18ms min=7.57ms med=87.41ms max=1.92s    p(90)=97.25ms p(95)=153.08ms
+      { scenario:transfers }.......: avg=31.34ms  min=9.34ms med=28.77ms max=130.77ms p(90)=45.35ms p(95)=52.45ms 
+    http_req_failed................: 0.00%  0 out of 25437
+    http_reqs......................: 25437  593.902965/s
+    EXECUTION
+    iteration_duration.............: avg=49.04ms  min=9.75ms med=32.64ms max=1.92s    p(90)=89.31ms p(95)=92.71ms 
+    iterations.....................: 20398  476.252415/s
+    vus............................: 25     min=0          max=25
+    vus_max........................: 50     min=50         max=50
+    NETWORK
+    data_received..................: 15 MB  352 kB/s
+    data_sent......................: 8.9 MB 208 kB/s
