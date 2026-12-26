@@ -81,6 +81,95 @@ namespace WalletLedger.Core.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WalletLedger.Core.Domain.AuditEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("action");
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("actor");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("details");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("entity_id");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("entity_type");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_audit_events");
+
+                    b.HasIndex("EntityId")
+                        .HasDatabaseName("ix_audit_events_entity_id");
+
+                    b.ToTable("audit_events", (string)null);
+                });
+
+            modelBuilder.Entity("WalletLedger.Core.Domain.IdempotencyKey", b =>
+                {
+                    b.Property<string>("ClientId")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("client_id");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("key");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DeclineReason")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("decline_reason");
+
+                    b.Property<Guid?>("EntryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("entry_id");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("request_hash");
+
+                    b.HasKey("ClientId", "Key")
+                        .HasName("pk_idempotency_keys");
+
+                    b.HasIndex("EntryId")
+                        .HasDatabaseName("ix_idempotency_keys_entry_id");
+
+                    b.ToTable("idempotency_keys", (string)null);
+                });
+
             modelBuilder.Entity("WalletLedger.Core.Domain.JournalEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -182,6 +271,80 @@ namespace WalletLedger.Core.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WalletLedger.Core.Domain.ReconciliationBreak", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ActualMinor")
+                        .HasColumnType("bigint")
+                        .HasColumnName("actual_minor");
+
+                    b.Property<long>("ExpectedMinor")
+                        .HasColumnType("bigint")
+                        .HasColumnName("expected_minor");
+
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("run_id");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("subject");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_reconciliation_breaks");
+
+                    b.HasIndex("RunId")
+                        .HasDatabaseName("ix_reconciliation_breaks_run_id");
+
+                    b.ToTable("reconciliation_breaks", (string)null);
+                });
+
+            modelBuilder.Entity("WalletLedger.Core.Domain.ReconciliationRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("ItemsChecked")
+                        .HasColumnType("bigint")
+                        .HasColumnName("items_checked");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset>("RanAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ran_at");
+
+                    b.Property<string>("RunBy")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("run_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_reconciliation_runs");
+
+                    b.ToTable("reconciliation_runs", (string)null);
+                });
+
             modelBuilder.Entity("WalletLedger.Core.Domain.Wallet", b =>
                 {
                     b.Property<Guid>("Id")
@@ -228,6 +391,15 @@ namespace WalletLedger.Core.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WalletLedger.Core.Domain.IdempotencyKey", b =>
+                {
+                    b.HasOne("WalletLedger.Core.Domain.JournalEntry", null)
+                        .WithMany()
+                        .HasForeignKey("EntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_idempotency_keys_journal_entries_entry_id");
+                });
+
             modelBuilder.Entity("WalletLedger.Core.Domain.JournalEntry", b =>
                 {
                     b.HasOne("WalletLedger.Core.Domain.JournalEntry", null)
@@ -254,6 +426,16 @@ namespace WalletLedger.Core.Data.Migrations
                         .HasConstraintName("fk_postings_journal_entries_entry_id");
                 });
 
+            modelBuilder.Entity("WalletLedger.Core.Domain.ReconciliationBreak", b =>
+                {
+                    b.HasOne("WalletLedger.Core.Domain.ReconciliationRun", null)
+                        .WithMany("Breaks")
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_reconciliation_breaks_reconciliation_runs_run_id");
+                });
+
             modelBuilder.Entity("WalletLedger.Core.Domain.Wallet", b =>
                 {
                     b.HasOne("WalletLedger.Core.Domain.Account", "Account")
@@ -269,6 +451,11 @@ namespace WalletLedger.Core.Data.Migrations
             modelBuilder.Entity("WalletLedger.Core.Domain.JournalEntry", b =>
                 {
                     b.Navigation("Postings");
+                });
+
+            modelBuilder.Entity("WalletLedger.Core.Domain.ReconciliationRun", b =>
+                {
+                    b.Navigation("Breaks");
                 });
 #pragma warning restore 612, 618
         }
